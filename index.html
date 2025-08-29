@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Smart Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.5s ease;
+        }
+
+        .game-area {
+            padding: 20px;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+
+        .scenario-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .scenario-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .choices-grid {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-popup {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+            border-left: 4px solid #28a745;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .result-popup.show {
+            display: block;
+        }
+
+        .changes {
+            display: flex;
+            gap: 15px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .change-positive { color: #28a745; }
+        .change-negative { color: #dc3545; }
+        .change-neutral { color: #6c757d; }
+
+        .next-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .progress-container {
+            padding: 0 20px 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.5s ease;
+        }
+
+        .final-screen {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .final-screen.show {
+            display: block;
+        }
+
+        .grade-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .chart-label {
+            width: 80px;
+            font-size: 1.2em;
+        }
+
+        .chart-fill {
+            height: 20px;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            border-radius: 10px;
+            margin: 0 10px;
+            transition: width 0.8s ease;
+        }
+
+        .chart-value {
+            font-weight: bold;
+            min-width: 40px;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .game-area {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Money Smart</h1>
+            <p>Make smart choices, see the results!</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">💵</div>
+                <div>Money</div>
+                <div class="stat-value" id="money">$100</div>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="money-bar" style="width: 50%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">😊</div>
+                <div>Happy</div>
+                <div class="stat-value" id="happiness">50</div>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="happiness-bar" style="width: 50%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌟</div>
+                <div>Future</div>
+                <div class="stat-value" id="future">0</div>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="future-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="instructions">
+                <strong>🎯 Goal:</strong> Balance money, happiness, and future success!<br>
+                <strong>💡 Tip:</strong> Every choice has consequences - choose wisely!
+            </div>
+
+            <div id="game-content">
+                <!-- Game scenarios here -->
+            </div>
+
+            <div class="final-screen" id="final-screen">
+                <h2>🎉 Game Complete!</h2>
+                <div class="grade-circle" id="final-grade">A</div>
+                <div class="chart-container">
+                    <h3>📊 Your Results</h3>
+                    <div class="chart-bar">
+                        <div class="chart-label">💵</div>
+                        <div class="chart-fill" id="final-money-chart"></div>
+                        <div class="chart-value" id="final-money-value">$100</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-label">😊</div>
+                        <div class="chart-fill" id="final-happiness-chart"></div>
+                        <div class="chart-value" id="final-happiness-value">50</div>
+                    </div>
+                    <div class="chart-bar">
+                        <div class="chart-label">🌟</div>
+                        <div class="chart-fill" id="final-future-chart"></div>
+                        <div class="chart-value" id="final-future-value">0</div>
+                    </div>
+                </div>
+                <button class="next-btn" onclick="restartGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            money: 100,
+            happiness: 50,
+            future: 0,
+            currentScenario: 0
+        };
+
+        const scenarios = [
+            {
+                title: "🎮 New Game vs School Trip",
+                description: "Friend got a $50 game. You need $30 for school trip.",
+                choices: [
+                    { text: "🎮 Buy the game now!", money: -50, happiness: 20, future: -10, result: "Fun game but missed the trip!" },
+                    { text: "🏫 Save for school trip", money: 0, happiness: -5, future: 15, result: "Great trip! Getting closer to bike goal!" },
+                    { text: "💡 Ask to borrow game", money: 0, happiness: 15, future: 10, result: "Smart! Played game AND kept savings!" }
+                ]
+            },
+            {
+                title: "🍕 Lunch Money Choice",
+                description: "$10/week budget. Food truck $8/day vs cafeteria $3/day.",
+                choices: [
+                    { text: "🚚 Food truck daily", money: -30, happiness: 25, future: -15, result: "Tasty but broke!" },
+                    { text: "🏫 School cafeteria", money: 5, happiness: 10, future: 5, result: "Good balance - $5 left over!" },
+                    { text: "🥪 Bring lunch from home", money: 35, happiness: 0, future: 20, result: "Saved $45 this month!" }
+                ]
+            },
+            {
+                title: "🎬 Movie vs Mom's Gift",
+                description: "Movie costs $15. It's mom's birthday tomorrow.",
+                choices: [
+                    { text: "🎬 Go to movie", money: -15, happiness: 15, future: -5, result: "Fun movie, mom disappointed with homemade card" },
+                    { text: "🎁 Buy mom nice gift", money: -10, happiness: 5, future: 15, result: "Mom thrilled! Can watch movie later cheap" },
+                    { text: "🏠 Movie night at home", money: -5, happiness: 20, future: 15, result: "Best of both! Cozy night + gift for mom" }
+                ]
+            },
+            {
+                title: "💳 Allowance Deal",
+                description: "$20/week now OR wait 1 month for $30/week (6 months total).",
+                choices: [
+                    { text: "💵 $20 now", money: 80, happiness: 10, future: 0, result: "Earned $480 total" },
+                    { text: "⏰ Wait for $30", money: 120, happiness: 5, future: 25, result: "Earned $600! Patience paid off!" },
+                    { text: "🤝 Negotiate $25 in 2 weeks", money: 100, happiness: 15, future: 20, result: "Great compromise! $550 total" }
+                ]
+            },
+            {
+                title: "🚲 Bike Choice",
+                description: "Saved $200. Cool bike $200 vs neighbor's bike $150.",
+                choices: [
+                    { text: "✨ Buy flashy bike", money: -200, happiness: 25, future: 0, result: "Looks amazing! No money left for accessories" },
+                    { text: "🤝 Buy neighbor's bike", money: -150, happiness: 20, future: 15, result: "$50 left for helmet and lock!" },
+                    { text: "💪 Keep saving for premium", money: -100, happiness: 10, future: 25, result: "3 months later: amazing bike that lasts years!" }
+                ]
+            }
+        ];
+
+        function updateStats() {
+            document.getElementById('money').textContent = `$${gameState.money}`;
+            document.getElementById('happiness').textContent = gameState.happiness;
+            document.getElementById('future').textContent = gameState.future;
+            
+            // Update bars
+            document.getElementById('money-bar').style.width = `${Math.min(gameState.money / 2, 100)}%`;
+            document.getElementById('happiness-bar').style.width = `${Math.min(gameState.happiness, 100)}%`;
+            document.getElementById('future-bar').style.width = `${Math.min(gameState.future * 2, 100)}%`;
+            
+            const progress = (gameState.currentScenario / scenarios.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+        }
+
+        function loadScenario() {
+            if (gameState.currentScenario >= scenarios.length) {
+                showFinalScreen();
+                return;
+            }
+
+            const scenario = scenarios[gameState.currentScenario];
+            const html = `
+                <div class="scenario-card">
+                    <div class="scenario-title">${scenario.title}</div>
+                    <p>${scenario.description}</p>
+                    <div class="choices-grid">
+                        ${scenario.choices.map((choice, index) => 
+                            `<button class="choice-btn" onclick="makeChoice(${index})">${choice.text}</button>`
+                        ).join('')}
+                    </div>
+                    <div class="result-popup" id="result"></div>
+                </div>
+            `;
+            
+            document.getElementById('game-content').innerHTML = html;
+        }
+
+        function makeChoice(choiceIndex) {
+            const scenario = scenarios[gameState.currentScenario];
+            const choice = scenario.choices[choiceIndex];
+            
+            gameState.money += choice.money;
+            gameState.happiness += choice.happiness;
+            gameState.future += choice.future;
+            
+            gameState.money = Math.max(0, gameState.money);
+            gameState.happiness = Math.max(0, gameState.happiness);
+            gameState.future = Math.max(0, gameState.future);
+            
+            updateStats();
+            
+            const resultHTML = `
+                <div class="result-popup show">
+                    <strong>Result:</strong> ${choice.result}
+                    <div class="changes">
+                        <span class="${choice.money >= 0 ? 'change-positive' : 'change-negative'}">💵 ${choice.money >= 0 ? '+' : ''}$${choice.money}</span>
+                        <span class="${choice.happiness >= 0 ? 'change-positive' : 'change-negative'}">😊 ${choice.happiness >= 0 ? '+' : ''}${choice.happiness}</span>
+                        <span class="${choice.future >= 0 ? 'change-positive' : 'change-negative'}">🌟 ${choice.future >= 0 ? '+' : ''}${choice.future}</span>
+                    </div>
+                    <button class="next-btn" onclick="nextScenario()">Next →</button>
+                </div>
+            `;
+            
+            document.getElementById('result').outerHTML = resultHTML;
+            
+            document.querySelectorAll('.choice-btn').forEach(btn => btn.disabled = true);
+        }
+
+        function nextScenario() {
+            gameState.currentScenario++;
+            loadScenario();
+        }
+
+        function showFinalScreen() {
+            document.getElementById('game-content').style.display = 'none';
+            
+            const total = gameState.money + gameState.happiness + gameState.future;
+            let grade = 'C';
+            if (total >= 200) grade = 'A+';
+            else if (total >= 150) grade = 'A';
+            else if (total >= 100) grade = 'B';
+            
+            document.getElementById('final-grade').textContent = grade;
+            
+            // Chart bars
+            const maxValue = 200;
+            document.getElementById('final-money-chart').style.width = `${(gameState.money / maxValue) * 100}%`;
+            document.getElementById('final-happiness-chart').style.width = `${(gameState.happiness / 100) * 100}%`;
+            document.getElementById('final-future-chart').style.width = `${(gameState.future / 50) * 100}%`;
+            
+            document.getElementById('final-money-value').textContent = `$${gameState.money}`;
+            document.getElementById('final-happiness-value').textContent = gameState.happiness;
+            document.getElementById('final-future-value').textContent = gameState.future;
+            
+            document.getElementById('final-screen').classList.add('show');
+        }
+
+        function restartGame() {
+            gameState = { money: 100, happiness: 50, future: 0, currentScenario: 0 };
+            document.getElementById('final-screen').classList.remove('show');
+            document.getElementById('game-content').style.display = 'block';
+            updateStats();
+            loadScenario();
+        }
+
+        updateStats();
+        loadScenario();
+    </script>
+</body>
+</html>
+
